@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Marketing – Dashboard Ejecutivo | GU Trade x Heineken</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  ══════════════════════════════════════════════════════
+  POWER BI MOCKUP — GU Trade x Heineken
+  Tema: GU Manual de Marcas 2025
+    background: #FFFFFF
+    foreground:  #121212
+    backgroundLight: #E5E0DA
+  ══════════════════════════════════════════════════════
+
+  ESTRUCTURA REAL DE POWER BI:
+  • Un canvas de ancho fijo (no hay sidebar de HTML)
+  • Shapes rectangulares como fondo de secciones
+  • Cada visual = un tile independiente con título interno
+  • Slicer visuals sueltos sobre la header shape
+  • Bookmark buttons para navegación (Button visual)
+  • Sin efectos CSS que no existen en PBI
+*/
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Segoe UI', 'Poppins', sans-serif;
+  background: #f0f0f0; /* gris del workspace de PBI Desktop */
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ════════════════════════════════
+   CANVAS — Simula la página de PBI
+   Dimensión estándar PBI: 1280×720
+   Aquí escalado al 100% del viewport
+════════════════════════════════ */
+.pbi-canvas {
+  width: 1280px;
+  min-height: 720px;
+  background: #FFFFFF;
+  position: relative;
+  overflow: visible;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+
+/* ════════════════════════════════
+   HEADER SHAPE
+   → Rectangle shape en PBI con
+     fill #081528, posicionado en
+     la parte superior del canvas
+════════════════════════════════ */
+.header-shape {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  background: #081528;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 10;
+}
+
+.hs-logo svg { height: 24px; width: auto; }
+.hs-divider  { width:1px; height:28px; background:rgba(255,255,255,0.2); flex-shrink:0; }
+
+.hs-titles { flex:1; }
+.hs-titles h1 {
+  font-size: 12.5px; font-weight: 600; color: #ffffff;
+  letter-spacing: 0.3px; line-height: 1.2;
+}
+.hs-titles p { font-size: 9px; font-weight: 300; color: rgba(255,255,255,0.55); }
+
+/* ── Slicer visual sobre la shape ──
+   En PBI: Slicer visual, background
+   transparente, texto blanco         */
+.pbi-slicer {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 3px;
+  padding: 3px 9px 3px 8px;
+  display: flex; align-items: center; gap: 5px;
+  min-width: 108px;
+  cursor: default;
+}
+.sl-inner { display:flex; flex-direction:column; }
+.sl-lbl { font-size: 7px; font-weight:600; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:0.5px; }
+.sl-val { font-size: 10px; font-weight:500; color:#ffffff; white-space:nowrap; }
+.sl-val.blue { color: #59c4ff; }
+.sl-caret { font-size:8px; color:rgba(255,255,255,0.4); margin-left:3px; }
+
+.hs-right { display:flex; align-items:center; gap:6px; margin-left:auto; }
+.hs-updated { font-size:8px; color:rgba(255,255,255,0.45); white-space:nowrap; }
+.hs-updated b { color:rgba(255,255,255,0.75); }
+
+/* ════════════════════════════════
+   NAVBAR SHAPE (debajo del header)
+   → Rectangle shape #0d1f38 con
+     Button visuals para navegación
+════════════════════════════════ */
+.navbar-shape {
+  position: absolute;
+  top: 54px; left: 0; right: 0;
+  height: 34px;
+  background: #0d1f38;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 4px;
+  z-index: 9;
+}
+
+/* Button visual de PBI */
+.pbi-btn {
+  height: 24px;
+  padding: 0 16px;
+  border-radius: 2px;
+  border: none;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+.pbi-btn.selected {
+  background: #1668BC;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 2px;
+}
+.pbi-btn:hover { background: rgba(255,255,255,0.1); color:#ffffff; }
+
+/* ════════════════════════════════
+   CANVAS BODY
+   El área de trabajo real donde
+   se colocan los visuals
+════════════════════════════════ */
+.canvas-body {
+  position: absolute;
+  top: 88px; left: 0; right: 0; bottom: 0;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ════════════════════════════════
+   VISUAL CONTAINER
+   → Cada visual en PBI tiene:
+     • Fondo (blanco por defecto)
+     • Borde opcional (1px gris claro)
+     • Título interno en la parte superior
+   NO tiene:
+     • Border-radius pronunciado (max 3px)
+     • Sombras fuertes
+     • Efectos CSS complejos
+════════════════════════════════ */
+.pbi-visual {
+  background: #FFFFFF;
+  border: 1px solid #E0DCDA;
+  border-radius: 2px;
+  padding: 8px 10px 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Título del visual — Power BI visual title */
+.pvi-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #252423;
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #F0EDE8;
+  letter-spacing: 0.1px;
+}
+
+/* Badge de tipo de visual — solo para referencia */
+.pvi-type {
+  position: absolute; top: 6px; right: 8px;
+  font-size: 7px; color: #ABA7A2;
+  font-style: italic;
+}
+
+/* ════════════════════════════════
+   KPI ROW — Card Visual de PBI
+   El Card visual es muy simple:
+   • Número grande
+   • Label abajo/arriba
+   • Opcionalmente trend
+════════════════════════════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+
+.pbi-card {
+  background: #FFFFFF;
+  border: 1px solid #E0DCDA;
+  border-radius: 2px;
+  padding: 10px 10px 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-kpi-label {
+  font-size: 8px; font-weight: 600;
+  color: #605E5C;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 1px;
+}
+.card-kpi-value {
+  font-size: 26px; font-weight: 700; line-height: 1;
+  color: #252423;
+}
+.card-kpi-value.green { color: #107C10; }
+.card-kpi-value.amber { color: #8A6B00; }
+.card-kpi-value.blue  { color: #1668BC; }
+.card-kpi-value.red   { color: #A4262C; }
+.card-kpi-value sub   { font-size: 12px; font-weight: 400; color: #A19F9D; vertical-align: baseline; }
+
+.card-kpi-trend {
+  font-size: 9px; font-weight: 600;
+  display: flex; align-items: center; gap: 2px;
+}
+.trend-up   { color: #107C10; }
+.trend-down { color: #A4262C; }
+
+.card-kpi-meta { font-size: 8px; color: #A19F9D; }
+.card-kpi-meta b { color: #605E5C; }
+.card-kpi-sub { font-size: 7.5px; color: #C8C6C4; }
+
+.card-vtype {
+  position:absolute; top:6px; right:8px;
+  font-size:7px; color:#C8C6C4; font-style:italic;
+}
+
+/* ════════════════════════════════
+   ROW LAYOUTS
+════════════════════════════════ */
+.row2 { display: grid; grid-template-columns: 1fr 1fr 258px; gap: 7px; }
+.row3 { display: grid; grid-template-columns: 155px 1fr 155px 178px 1fr; gap: 7px; align-items: stretch; }
+.row4 { display: grid; grid-template-columns: 1fr 232px; gap: 7px; }
+
+/* ════════════════════════════════
+   TABLE / MATRIX VISUAL
+   Estilo exacto de PBI:
+   • Header oscuro (#081528 con GU Trade)
+   • Texto header blanco
+   • Filas con alternating row color
+     blanco / #FAF9F8
+   • Celda border muy sutil
+════════════════════════════════ */
+.pbi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
+.pbi-table th {
+  background: #081528;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 5px 7px;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.pbi-table th:first-child, .pbi-table th:nth-child(2) { text-align: left; }
+.pbi-table th:last-child { border-right: none; }
+
+.pbi-table td {
+  padding: 4px 7px;
+  text-align: center;
+  color: #252423;
+  font-size: 9px;
+  border-bottom: 1px solid #F0EDE8;
+  border-right: 1px solid #F0EDE8;
+}
+.pbi-table td:first-child { text-align: left; color: #A19F9D; font-size: 8.5px; }
+.pbi-table td:nth-child(2) { text-align: left; font-weight: 600; color: #252423; }
+.pbi-table td:last-child { border-right: none; }
+.pbi-table tr:nth-child(even) td { background: #FAF9F8; }
+.pbi-table tr:last-child td { border-bottom: none; }
+.pbi-table tr:hover td { background: #EFF6FC; }
+
+/* Conditional formatting cells */
+.cf-green { background: #DFF6DD !important; color: #107C10; font-weight: 600; }
+.cf-amber { background: #FFF4CE !important; color: #8A6B00; font-weight: 600; }
+.cf-red   { background: #FDE7E9 !important; color: #A4262C; font-weight: 600; }
+
+/* Data bars (conditional format) */
+.databar-cell { position: relative; }
+.databar-fill {
+  position: absolute; left:0; top:0; bottom:0;
+  opacity: 0.25; pointer-events: none;
+}
+
+/* ════════════════════════════════
+   MULTI-ROW CARD VISUAL
+════════════════════════════════ */
+.mrc-grid { display: flex; flex-direction: column; gap: 5px; }
+.mrc-item {
+  background: #FAF9F8;
+  border: 1px solid #F0EDE8;
+  border-radius: 2px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mrc-label { font-size: 8px; color: #A19F9D; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 600; }
+.mrc-value { font-size: 18px; font-weight: 700; line-height: 1.1; color: #252423; }
+.mrc-value span { font-size: 10px; color: #A19F9D; font-weight: 400; }
+.mrc-sub   { font-size: 8px; color: #A19F9D; }
+
+/* ════════════════════════════════
+   DONUT CHART
+   SVG con colores del tema GU Trade
+════════════════════════════════ */
+.donut-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.donut-legend {
+  display: flex; flex-direction: column;
+  gap: 3px; width: 100%; padding: 0 4px;
+}
+.dl-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 8.5px; color: #605E5C;
+}
+.dl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.donut-note { font-size: 7.5px; color: #A19F9D; text-align: center; }
+
+/* ════════════════════════════════
+   COLUMN CHART
+════════════════════════════════ */
+.col-chart {
+  display: flex; flex-direction: column;
+  height: 100%;
+  padding-bottom: 2px;
+}
+.col-plot {
+  flex: 1;
+  display: flex; align-items: flex-end;
+  justify-content: space-around;
+  gap: 10px;
+  padding: 4px 12px 0;
+  border-bottom: 1.5px solid #C8C6C4;
+  min-height: 75px;
+}
+.col-group { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; }
+.col-bar { width: 100%; max-width: 32px; border-radius: 2px 2px 0 0; }
+.col-val { font-size: 8px; font-weight: 600; color: #252423; }
+.col-lbl { font-size: 8px; color: #A19F9D; margin-top: 3px; text-align: center; }
+.col-footer {
+  display: flex; justify-content: space-between;
+  padding: 4px 12px 0;
+  font-size: 8px; color: #A19F9D;
+}
+
+/* ════════════════════════════════
+   BAR CHART (horizontal)
+════════════════════════════════ */
+.bar-chart { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.bar-row { display: flex; align-items: center; gap: 6px; }
+.bar-lbl {
+  font-size: 8px; color: #605E5C;
+  flex: 0 0 105px; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bar-track {
+  flex: 1; height: 9px;
+  background: #F3F2F1;
+  border-radius: 1px; overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 1px; }
+.bar-num { font-size: 8px; font-weight: 600; width: 22px; color: #252423; }
+.bar-yaxis { display: flex; justify-content: space-between; padding: 2px 0 0 111px; margin-top: 2px; }
+.bar-tick { font-size: 7px; color: #C8C6C4; }
+
+/* ════════════════════════════════
+   RISK / ALERT CARDS
+   → En PBI: Rectangle shape +
+     Text Box visual para cada alerta
+════════════════════════════════ */
+.alert-list { display: flex; flex-direction: column; gap: 6px; }
+.alert-item {
+  border-left: 3px solid #A4262C;
+  background: #FDE7E9;
+  padding: 7px 9px;
+  border-radius: 0 2px 2px 0;
+}
+.alert-item.warn {
+  border-left-color: #8A6B00;
+  background: #FFF4CE;
+}
+.alert-item.ok {
+  border-left-color: #107C10;
+  background: #DFF6DD;
+  border-radius: 2px;
+}
+.al-tag   { font-size: 7.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: #A4262C; }
+.al-tag.w { color: #8A6B00; }
+.al-tag.o { color: #107C10; }
+.al-title { font-size: 9px; font-weight: 600; color: #252423; }
+.al-body  { font-size: 8px; color: #605E5C; }
+.al-big   { font-size: 20px; font-weight: 700; color: #252423; line-height: 1.2; }
+
+/* ════════════════════════════════
+   DIVIDER LINE
+   → Line shape en PBI
+════════════════════════════════ */
+.pbi-line { height: 1px; background: #E0DCDA; }
+
+/* Legend strip */
+.legend-strip {
+  display: flex; gap: 14px; align-items: center;
+  margin-top: 6px; padding-top: 5px;
+  border-top: 1px solid #F0EDE8;
+}
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 7.5px; color: #A19F9D; }
+.leg-sq { width: 8px; height: 8px; border-radius: 1px; }
+.leg-note { font-size: 7px; color: #C8C6C4; font-style: italic; margin-left: auto; }
+</style>
+</head>
+<body>
+
+<div class="pbi-canvas">
+
+  <!-- ══ HEADER SHAPE (#081528) ══
+       Rectangle shape en PBI, fill #081528
+       Encima: Logo (Image visual), Title (Text Box),
+       Slicer visuals con bg transparente        -->
+  <div class="header-shape">
+
+    <!-- Image visual con el logo -->
+    <div class="hs-logo">
+      <svg width="920" height="368" viewBox="0 0 920 368" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M183.495 367.235C284.836 367.235 366.989 285.082 366.989 183.741C366.989 82.3995 284.836 0.246094 183.495 0.246094C82.1534 0.246094 0 82.3995 0 183.741C0 285.082 82.1534 367.235 183.495 367.235Z" fill="white"/>
+        <path d="M295.458 129.235V183.735H295.448C295.448 217.517 267.836 244.91 233.77 244.91C212.225 244.91 193.268 233.955 182.238 217.362C171.208 233.955 152.25 244.91 130.706 244.91C96.6394 244.91 69.0273 217.517 69.0273 183.735C69.0273 149.953 96.6394 122.57 130.706 122.57C140.465 122.57 149.691 124.816 157.894 128.823V152.97C150.63 146.699 141.11 142.904 130.706 142.904C107.854 142.904 89.3382 161.184 89.3382 183.735C89.3382 206.287 107.854 224.567 130.706 224.567C147.914 224.567 162.673 214.19 168.906 199.421H119.924V179.188H172.092V170.314C172.506 170.644 172.939 170.938 173.39 171.213C176.005 172.854 179.098 173.798 182.404 173.798C185.709 173.798 188.582 172.918 191.132 171.387C191.574 171.13 191.997 170.846 192.412 170.543V183.735C192.412 206.287 210.936 224.567 233.779 224.567C256.622 224.567 275.147 206.287 275.147 183.735V129.235H295.467H295.458Z" fill="#081528"/>
+        <path d="M192.412 129.238V143.209C191.436 142.494 190.386 141.889 189.263 141.394C187.164 140.468 184.844 139.955 182.404 139.955C179.964 139.955 177.469 140.505 175.314 141.495C174.163 142.027 173.086 142.678 172.092 143.439V129.238H192.412Z" fill="#081528"/>
+        <path d="M192.403 156.822C192.403 159.774 191.169 162.423 189.199 164.294C187.376 166.017 184.927 167.071 182.229 167.071C179.531 167.071 177.1 166.017 175.277 164.303C173.482 162.616 172.304 160.278 172.092 157.665V155.979C172.451 151.505 175.673 147.847 179.909 146.857C180.654 146.674 181.428 146.582 182.229 146.582C183.03 146.582 183.822 146.674 184.567 146.857C189.06 147.911 192.403 151.972 192.403 156.822Z" fill="#0CC471"/>
+        <path d="M471.894 122.566V138.94H439.184V244.916H419.024V138.94H386.145V122.566H471.894Z" fill="white"/>
+        <path d="M556.022 244.887L527.734 195.961H512.352V244.887H492.205V122.566H534.628C544.054 122.566 552.036 124.21 558.582 127.497C565.12 130.785 570.016 135.183 573.252 140.702C576.487 146.222 578.11 152.376 578.11 159.184C578.11 167.169 575.784 174.406 571.132 180.925C566.48 187.434 559.314 191.87 549.653 194.214L580.061 244.906H556.022V244.887ZM512.361 179.935H534.637C542.178 179.935 547.862 178.058 551.698 174.304C555.525 170.55 557.438 165.507 557.438 159.165C557.438 152.824 555.553 147.875 551.782 144.289C548.012 140.712 542.29 138.919 534.637 138.919H512.361V179.926V179.935Z" fill="white"/>
+        <path d="M677.674 219.947H626.305L617.481 244.906H596.471L640.431 122.566H663.736L707.696 244.906H686.508L677.684 219.947H677.674ZM672.026 203.607L652.074 146.835L631.953 203.607H672.026Z" fill="white"/>
+        <path d="M801.202 130.048C811.042 135.036 818.641 142.19 824.007 151.521C829.372 160.852 832.055 171.734 832.055 184.175C832.055 196.616 829.372 207.414 824.007 216.567C818.641 225.721 811.042 232.735 801.202 237.602C791.362 242.477 779.899 244.906 766.812 244.906H726.682V122.566H766.812C779.899 122.566 791.352 125.06 801.202 130.048ZM799.87 216.922C807.534 209.179 811.361 198.26 811.361 184.184C811.361 170.109 807.534 158.9 799.87 150.914C792.206 142.938 781.184 138.94 766.812 138.94H746.831V228.541H766.812C781.193 228.541 792.206 224.665 799.87 216.922Z" fill="white"/>
+        <path d="M872.052 138.907V174.768H914.42V191.118H872.052V228.556H919.722V244.906H851.932V122.566H919.722V138.916H872.052V138.907Z" fill="white"/>
+      </svg>
+    </div>
+
+    <div class="hs-divider"></div>
+
+    <!-- Text Box visual -->
+    <div class="hs-titles">
+      <h1>TRADE MARKETING — DASHBOARD EJECUTIVO</h1>
+      <p>Cumplimiento Operativo de Rutas y Ejecución en Punto de Venta</p>
+    </div>
+
+    <!-- Slicer visuals sobre la header shape -->
+    <div class="pbi-slicer" style="min-width:152px;">
+      <div class="sl-inner">
+        <span class="sl-lbl">📅 Fecha</span>
+        <span class="sl-val blue">13 – 19 May 2024</span>
+      </div>
+      <span class="sl-caret">▾</span>
+    </div>
+    <div class="pbi-slicer" style="min-width:88px;">
+      <div class="sl-inner"><span class="sl-lbl">🏪 PDV</span><span class="sl-val">Todas</span></div>
+      <span class="sl-caret">▾</span>
+    </div>
+    <div class="pbi-slicer" style="min-width:88px;">
+      <div class="sl-inner"><span class="sl-lbl">👤 Supervisor</span><span class="sl-val">Todos</span></div>
+      <span class="sl-caret">▾</span>
+    </div>
+    <div class="pbi-slicer" style="min-width:82px;">
+      <div class="sl-inner"><span class="sl-lbl">📍 Zona</span><span class="sl-val">Todas</span></div>
+      <span class="sl-caret">▾</span>
+    </div>
+
+    <div class="hs-right">
+      <div class="hs-updated">Actualizado: <b>20/05/2024 08:30</b></div>
+    </div>
+  </div>
+
+  <!-- ══ NAVBAR SHAPE — Button visuals ══ -->
+  <div class="navbar-shape">
+    <button class="pbi-btn selected">Dashboard Ejecutivo</button>
+    <button class="pbi-btn">Detalle por Ruta</button>
+    <button class="pbi-btn">Análisis de PDV</button>
+    <button class="pbi-btn">Inventario</button>
+    <button class="pbi-btn">Exhibiciones</button>
+    <span style="margin-left:auto;font-size:8px;color:rgba(255,255,255,0.35);">Semana 19 · Mayo 2024</span>
+  </div>
+
+  <!-- ══ CANVAS BODY ══ -->
+  <div class="canvas-body">
+
+    <!-- KPI ROW — Card visuals -->
+    <div class="kpi-row">
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Cumplimiento de Ruta</div>
+        <div class="card-kpi-value green">91<sub>%</sub></div>
+        <div class="card-kpi-trend trend-up">▲ 3% vs sem. ant.</div>
+        <div class="card-kpi-meta">Meta: <b>90%</b> &nbsp;|&nbsp; PDV: 1,109 / 1,248</div>
+      </div>
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Cobertura de PDV</div>
+        <div class="card-kpi-value amber">89<sub>%</sub></div>
+        <div class="card-kpi-trend trend-down">▼ 3% vs sem. ant.</div>
+        <div class="card-kpi-meta">Meta: <b>92%</b> &nbsp;|&nbsp; PDV: 1,109 / 1,248</div>
+      </div>
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Asistencia</div>
+        <div class="card-kpi-value green">96<sub>%</sub></div>
+        <div class="card-kpi-trend trend-up">▲ 2% vs sem. ant.</div>
+        <div class="card-kpi-meta">Meta: <b>95%</b></div>
+      </div>
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Puntualidad</div>
+        <div class="card-kpi-value amber">87<sub>%</sub></div>
+        <div class="card-kpi-trend trend-down">▼ 2% vs sem. ant.</div>
+        <div class="card-kpi-meta">Meta: <b>90%</b></div>
+      </div>
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Ausentismo</div>
+        <div class="card-kpi-value green">4<sub>%</sub></div>
+        <div class="card-kpi-trend trend-up" style="color:#107C10;">▼ 1% vs sem. ant.</div>
+        <div class="card-kpi-meta">Máx: <b>5%</b></div>
+      </div>
+
+      <div class="pbi-card">
+        <span class="card-vtype">Card</span>
+        <div class="card-kpi-label">Promotores Activos</div>
+        <div class="card-kpi-value blue">142</div>
+        <div class="card-kpi-trend" style="color:#A19F9D;">de <b style="color:#252423;">156</b> programados</div>
+        <div class="card-kpi-meta">Activos: <b style="color:#107C10;">91%</b></div>
+      </div>
+
+    </div><!-- /kpi-row -->
+
+    <div class="pbi-line"></div>
+
+    <!-- ROW 2 -->
+    <div class="row2">
+
+      <!-- Table visual: Rendimiento por Supervisor -->
+      <div class="pbi-visual">
+        <div class="pvi-title">Rendimiento por Supervisor Activo</div>
+        <span class="pvi-type">Table / Matrix</span>
+        <table class="pbi-table">
+          <thead><tr>
+            <th>#</th><th>Supervisor</th>
+            <th>Puntual.</th><th>Asistencia</th><th>Promociones</th>
+            <th>Activos</th><th>No Cobr.</th>
+            <th>Cobertura</th><th>Cumpl.</th><th>Exhibic.</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Ivan Rosas</td>
+              <td class="cf-green">93%</td><td class="cf-green">97%</td><td class="cf-green">88%</td>
+              <td>320</td><td>12</td>
+              <td class="cf-green">91%</td><td class="cf-green">95%</td><td>38</td></tr>
+            <tr><td>2</td><td>Diana Rodriguez</td>
+              <td class="cf-green">86%</td><td class="cf-green">95%</td><td class="cf-amber">79%</td>
+              <td>285</td><td>18</td>
+              <td class="cf-amber">87%</td><td class="cf-green">90%</td><td>41</td></tr>
+            <tr><td>3</td><td>Bray de Garcia</td>
+              <td class="cf-amber">82%</td><td class="cf-green">96%</td><td class="cf-green">91%</td>
+              <td>301</td><td>9</td>
+              <td class="cf-green">93%</td><td class="cf-green">92%</td><td>33</td></tr>
+            <tr><td>4</td><td>Javier Mios</td>
+              <td class="cf-green">89%</td><td class="cf-amber">85%</td><td class="cf-amber">75%</td>
+              <td>263</td><td>22</td>
+              <td class="cf-amber">84%</td><td class="cf-amber">87%</td><td>29</td></tr>
+            <tr><td>5</td><td>Fatima Hernandes</td>
+              <td class="cf-amber">79%</td><td class="cf-green">93%</td><td class="cf-red">68%</td>
+              <td>248</td><td>31</td>
+              <td class="cf-red">79%</td><td class="cf-amber">83%</td><td>37</td></tr>
+          </tbody>
+        </table>
+        <div class="legend-strip">
+          <div class="leg-item"><div class="leg-sq" style="background:#DFF6DD;border:1px solid #107C10;"></div>≥ 90% Óptimo</div>
+          <div class="leg-item"><div class="leg-sq" style="background:#FFF4CE;border:1px solid #8A6B00;"></div>75–89% En rango</div>
+          <div class="leg-item"><div class="leg-sq" style="background:#FDE7E9;border:1px solid #A4262C;"></div>&lt;75% Crítico</div>
+          <span class="leg-note">→ Conditional Formatting · Background color</span>
+        </div>
+      </div>
+
+      <!-- Table visual: Inventario / Precio -->
+      <div class="pbi-visual">
+        <div class="pvi-title">Inventario / Precio Tomados por Supervisor</div>
+        <span class="pvi-type">Table / Matrix</span>
+        <table class="pbi-table">
+          <thead><tr>
+            <th>#</th><th>Supervisor</th>
+            <th>Inv. Tomado</th><th>% Inv.</th>
+            <th>Precio Tomado</th><th>% Precio</th>
+            <th>Prev Activo</th><th>Foto Antes</th><th>Foto Después</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Ivan Rosas</td><td>230</td><td class="cf-green">93%</td><td>228</td><td class="cf-green">91%</td><td>226</td><td>220</td><td>218</td></tr>
+            <tr><td>2</td><td>Diana Rodriguez</td><td>198</td><td class="cf-green">88%</td><td>195</td><td class="cf-amber">86%</td><td>192</td><td>188</td><td>185</td></tr>
+            <tr><td>3</td><td>Bray de Garcia</td><td>183</td><td class="cf-green">91%</td><td>180</td><td class="cf-green">90%</td><td>178</td><td>162</td><td>163</td></tr>
+            <tr><td>4</td><td>Javier Mios</td><td>160</td><td class="cf-amber">85%</td><td>157</td><td class="cf-amber">83%</td><td>155</td><td>149</td><td>147</td></tr>
+            <tr><td>5</td><td>Fatima Hernandes</td><td>202</td><td class="cf-green">90%</td><td>198</td><td class="cf-green">88%</td><td>196</td><td>194</td><td>193</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:6px;padding:4px 8px;background:#FAF9F8;border:1px solid #F0EDE8;border-radius:2px;font-size:8px;color:#A19F9D;">
+          Total inventario: <b style="color:#107C10;">973 / 1,108</b>&nbsp;&nbsp;·&nbsp;&nbsp;Exhibic. adicionales: <b style="color:#107C10;">178</b>&nbsp;(▲12%)
+        </div>
+      </div>
+
+      <!-- Multi-row Card: Ejecución PDV -->
+      <div class="pbi-visual">
+        <div class="pvi-title">Ejecución en Punto de Venta</div>
+        <span class="pvi-type">Multi-row Card</span>
+        <div class="mrc-grid">
+          <div class="mrc-item">
+            <div class="mrc-label">⏱ Tiempo Promedio de Visita</div>
+            <div class="mrc-value" style="color:#107C10;">28:45 <span>min</span></div>
+            <div class="mrc-sub" style="color:#8A6B00;">Meta: 30:00 min</div>
+          </div>
+          <div class="mrc-item">
+            <div class="mrc-label">📦 Inventarios Tomados</div>
+            <div class="mrc-value">973 <span>/ 1,108</span></div>
+            <div class="mrc-sub" style="color:#107C10;">88% completado</div>
+          </div>
+          <div class="mrc-item">
+            <div class="mrc-label">🏷 PDV Exhibiciones Adicionales</div>
+            <div class="mrc-value" style="color:#107C10;">178</div>
+            <div class="mrc-sub" style="color:#107C10;">▲ 12% vs sem. anterior</div>
+          </div>
+          <div class="mrc-item" style="background:#FDE7E9;border-color:#EDACAD;">
+            <div class="mrc-label" style="color:#A4262C;">⚠ Unidades Próx. a Vencer</div>
+            <div class="mrc-value" style="color:#A4262C;">2,845</div>
+            <div class="mrc-sub">de 1,109 activos registrados</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /row2 -->
+
+    <div class="pbi-line"></div>
+
+    <!-- ROW 3 — CHARTS -->
+    <div class="row3">
+
+      <!-- Donut: Avance Activos 80% -->
+      <div class="pbi-visual" style="padding:8px 8px 8px;">
+        <div class="pvi-title" style="font-size:8.5px;">Avance Toma de Activos</div>
+        <span class="pvi-type">Donut Chart</span>
+        <div class="donut-container">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#F3F2F1" stroke-width="13"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#0CC471" stroke-width="13"
+              stroke-dasharray="180.9 45.2" stroke-dashoffset="56.5" stroke-linecap="butt"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#C6C2BE" stroke-width="13"
+              stroke-dasharray="45.2 180.9" stroke-dashoffset="-124.4"/>
+            <text x="50" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#252423" font-family="Segoe UI,sans-serif">80%</text>
+            <text x="50" y="58" text-anchor="middle" font-size="7" fill="#A19F9D" font-family="Segoe UI,sans-serif">del objetivo</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:#0CC471;"></div>Presentes <b style="color:#252423;margin-left:2px;">1,000</b></div>
+            <div class="dl-item"><div class="dl-dot" style="background:#C6C2BE;"></div>Pendientes <b style="color:#252423;margin-left:2px;">248</b></div>
+          </div>
+          <div class="donut-note">Meta PDV: <b style="color:#252423;">1,248</b></div>
+        </div>
+      </div>
+
+      <!-- Column Chart: Exhibiciones por Semana -->
+      <div class="pbi-visual" style="padding:8px 10px 6px;">
+        <div class="pvi-title" style="font-size:8.5px;">PDV con Exhibiciones Adicionales por Semana</div>
+        <span class="pvi-type">Clustered Column Chart</span>
+        <div class="col-chart">
+          <div class="col-plot">
+            <div class="col-group">
+              <div class="col-val">106</div>
+              <div class="col-bar" style="height:48px;background:#1668BC;opacity:0.6;"></div>
+            </div>
+            <div class="col-group">
+              <div class="col-val">129</div>
+              <div class="col-bar" style="height:59px;background:#1668BC;opacity:0.7;"></div>
+            </div>
+            <div class="col-group">
+              <div class="col-val">135</div>
+              <div class="col-bar" style="height:62px;background:#1668BC;opacity:0.85;"></div>
+            </div>
+            <div class="col-group">
+              <div class="col-val" style="color:#107C10;font-weight:700;">178</div>
+              <div class="col-bar" style="height:82px;background:#0CC471;"></div>
+            </div>
+          </div>
+          <div class="col-chart" style="height:auto;">
+            <div style="display:flex;justify-content:space-around;padding:3px 12px 0;font-size:8px;color:#A19F9D;">
+              <span>Sem 16</span><span>Sem 17</span><span>Sem 18</span><span style="color:#107C10;font-weight:600;">Sem 19 ▲</span>
+            </div>
+          </div>
+          <div class="col-footer">
+            <span>Meta semanal: <b style="color:#252423;">160</b></span>
+            <span style="color:#107C10;">▲ +12% vs sem. anterior</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donut: Promociones 63% -->
+      <div class="pbi-visual" style="padding:8px 8px 8px;">
+        <div class="pvi-title" style="font-size:8.5px;">Avance Ejecución de Promociones</div>
+        <span class="pvi-type">Donut Chart</span>
+        <div class="donut-container">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#F3F2F1" stroke-width="13"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#1668BC" stroke-width="13"
+              stroke-dasharray="142.5 83.8" stroke-dashoffset="56.5" stroke-linecap="butt"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#F59E0B" stroke-width="13"
+              stroke-dasharray="83.8 142.5" stroke-dashoffset="-86.0"/>
+            <text x="50" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#252423" font-family="Segoe UI,sans-serif">63%</text>
+            <text x="50" y="58" text-anchor="middle" font-size="7" fill="#A19F9D" font-family="Segoe UI,sans-serif">Sem. actual</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:#1668BC;"></div>Ejecutadas <b style="color:#252423;margin-left:2px;">63%</b></div>
+            <div class="dl-item"><div class="dl-dot" style="background:#F59E0B;"></div>Pendientes <b style="color:#252423;margin-left:2px;">37%</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donut: Rutas Visitadas -->
+      <div class="pbi-visual" style="padding:8px 8px 8px;">
+        <div class="pvi-title" style="font-size:8.5px;">Rutas Visitadas vs No Visitadas</div>
+        <span class="pvi-type">Donut Chart</span>
+        <div class="donut-container">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#F3F2F1" stroke-width="13"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#0CC471" stroke-width="13"
+              stroke-dasharray="154.2 72.1" stroke-dashoffset="56.5"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#A4262C" stroke-width="13"
+              stroke-dasharray="45.2 181" stroke-dashoffset="-97.7"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#F59E0B" stroke-width="13"
+              stroke-dasharray="27.1 199" stroke-dashoffset="-142.9"/>
+            <text x="50" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#107C10" font-family="Segoe UI,sans-serif">68%</text>
+            <text x="50" y="58" text-anchor="middle" font-size="7" fill="#A19F9D" font-family="Segoe UI,sans-serif">visitadas</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:#0CC471;"></div>Visitadas <b style="color:#107C10;margin-left:2px;">681</b></div>
+            <div class="dl-item"><div class="dl-dot" style="background:#A4262C;"></div>No Visitadas <b style="color:#A4262C;margin-left:2px;">200</b></div>
+            <div class="dl-item"><div class="dl-dot" style="background:#F59E0B;"></div>No Planif. <b style="color:#8A6B00;margin-left:2px;">102</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart horizontal: Motivos -->
+      <div class="pbi-visual" style="padding:8px 10px 8px;">
+        <div class="pvi-title" style="font-size:8.5px;">Motivos de No Visita a PDV</div>
+        <span class="pvi-type">Clustered Bar Chart</span>
+        <div class="bar-chart">
+          <div class="bar-row">
+            <div class="bar-lbl">Falta Tiempo / Pasión</div>
+            <div class="bar-track"><div class="bar-fill" style="width:82%;background:#A4262C;"></div></div>
+            <div class="bar-num">82</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lbl">PDV Cerrado</div>
+            <div class="bar-track"><div class="bar-fill" style="width:55%;background:#8A6B00;"></div></div>
+            <div class="bar-num">55</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lbl">Paro no programado</div>
+            <div class="bar-track"><div class="bar-fill" style="width:31%;background:#8A6B00;"></div></div>
+            <div class="bar-num">31</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lbl">Rechazado por PDV</div>
+            <div class="bar-track"><div class="bar-fill" style="width:18%;background:#1668BC;"></div></div>
+            <div class="bar-num">18</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lbl">Canal Tradicional</div>
+            <div class="bar-track"><div class="bar-fill" style="width:14%;background:#1668BC;opacity:0.6;"></div></div>
+            <div class="bar-num">14</div>
+          </div>
+        </div>
+        <div style="font-size:7.5px;color:#A19F9D;margin-top:6px;border-top:1px solid #F0EDE8;padding-top:4px;">
+          Total no visitadas: <b style="color:#A4262C;">200 PDV</b>
+        </div>
+      </div>
+
+    </div><!-- /row3 -->
+
+    <div class="pbi-line"></div>
+
+    <!-- ROW 4 -->
+    <div class="row4">
+
+      <!-- Table: Unidades Próximas a Vencer -->
+      <div class="pbi-visual">
+        <div class="pvi-title">Unidades con Fechas Próximas a Vencer por Supervisor</div>
+        <span class="pvi-type">Table / Matrix · Conditional Formatting → Background color por reglas</span>
+        <table class="pbi-table">
+          <thead><tr>
+            <th>#</th><th>Supervisor</th>
+            <th>≤ 10 días</th>
+            <th>11–15 días</th>
+            <th>16–30 días</th>
+            <th>31–45 días</th>
+            <th>Total</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Ivan Rosas</td>     <td class="cf-red">432</td><td class="cf-amber">176</td><td class="cf-green">212</td><td>100</td><td><b>632</b></td></tr>
+            <tr><td>2</td><td>Diana Rodriguez</td><td class="cf-amber">158</td><td class="cf-amber">116</td><td class="cf-green">168</td><td>56</td><td><b>498</b></td></tr>
+            <tr><td>3</td><td>Bray de Garcia</td> <td class="cf-green">86</td><td class="cf-green">100</td><td class="cf-green">148</td><td>98</td><td><b>334</b></td></tr>
+            <tr><td>4</td><td>Javier Mios</td>    <td class="cf-red">541</td><td class="cf-amber">120</td><td class="cf-green">180</td><td>100</td><td><b>541</b></td></tr>
+            <tr><td>5</td><td>Fatima Hernandes</td><td class="cf-amber">507</td><td class="cf-amber">128</td><td class="cf-green">172</td><td>93</td><td><b>507</b></td></tr>
+          </tbody>
+        </table>
+        <div class="legend-strip">
+          <div class="leg-item"><div class="leg-sq" style="background:#FDE7E9;border:1px solid #A4262C;"></div>Crítico ≤10d</div>
+          <div class="leg-item"><div class="leg-sq" style="background:#FFF4CE;border:1px solid #8A6B00;"></div>Alerta 11–15d</div>
+          <div class="leg-item"><div class="leg-sq" style="background:#DFF6DD;border:1px solid #107C10;"></div>En control 16–30d</div>
+        </div>
+      </div>
+
+      <!-- Alert cards: Top Riesgos -->
+      <div class="pbi-visual">
+        <div class="pvi-title">⚠ Top Riesgos de la Semana</div>
+        <span class="pvi-type">Table Visual</span>
+        <div class="alert-list">
+          <div class="alert-item">
+            <div class="al-tag">🔴 Crítico</div>
+            <div class="al-title">Supervisor más crítico</div>
+            <div class="al-body">Fatima Hernandes — <b>70% cobertura</b></div>
+          </div>
+          <div class="alert-item warn">
+            <div class="al-tag w">🟡 Alerta</div>
+            <div class="al-title">SKU más cercano a vencer</div>
+            <div class="al-body">Producto A — <b>2,845 unidades ≤30 días</b></div>
+          </div>
+          <div class="alert-item warn">
+            <div class="al-tag w">🟡 Alerta</div>
+            <div class="al-title">PDV sin cobertura consecutiva</div>
+            <div class="al-body">Canal Tradicional — <b>14 PDV</b></div>
+          </div>
+          <div class="alert-item ok">
+            <div class="al-tag o">✅ Cumplimiento Global</div>
+            <div class="al-big">91%</div>
+            <div class="al-body">Meta superada: <b style="color:#107C10;">90%</b> ▲</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /row4 -->
+
+  </div><!-- /canvas-body -->
+</div><!-- /pbi-canvas -->
+
+</body>
+</html>
